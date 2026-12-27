@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="sv"><head><meta charset="utf-8">
+<title>Sparburken</title>
+<meta name="description" content="Spara till det du drömmer om och få idéer för att tjäna pengar.">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="ikon-180.png">
+<link rel="icon" href="ikon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sparburken">
+<meta name="theme-color" content="#ff9dbb">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--pink:light-dark(#ff9dbb,#541a3d);--bg:light-dark(#fff,#210a1a);--gold:light-dark(#ffd257,#4d370a);--ink:light-dark(#37102b,#ffeaf2);--card:light-dark(#fff,#34122a);--line:light-dark(#e9cfdb,#6b3a57);--btn:light-dark(#37102b,#ffd257);--on:light-dark(#fff,#37102b);--err:light-dark(#9c1230,#ffb3c2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+section{padding:clamp(28px,4vw,56px) max(16px,calc((100vw - 1160px)/2))}
+h1,h2,h3{font-family:Fredoka,system-ui,sans-serif;line-height:1.08;margin:0;overflow-wrap:anywhere}
+h1{font-size:clamp(36px,6vw,52px)}h2{font-size:32px}h3{font-size:20px;font-weight:600}p{margin:8px 0;max-width:65ch}
+button,input,select{font:inherit;font-size:16px;min-height:44px;border-radius:12px;color:inherit}
+button{border:0;background:var(--btn);color:var(--on);font-weight:700;padding:8px 16px;cursor:pointer}
+button.soft{background:transparent;color:var(--ink);border:2px solid currentColor}
+button:disabled{opacity:.5;cursor:default}
+button[aria-pressed=true]{background:var(--btn);color:var(--on);border-color:var(--btn)}
+input,select{border:2px solid var(--ink);background:var(--card);padding:8px 12px;width:100%}
+:focus-visible{outline:3px solid #2f7bff;outline-offset:2px}
+a{color:inherit;font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.hero{background:var(--pink)}
+.cols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:24px 48px;align-items:start}
+#search{display:flex;gap:8px;margin:20px 0 12px}#search input{flex:1}
+.item{background:var(--card);border-radius:16px;padding:16px;margin-top:12px}
+.price{font:600 24px/1.2 Fredoka,system-ui,sans-serif}
+.small{font-size:14px}
+#jar{display:block;width:min(100%,330px);margin:auto}
+#goal{text-align:center}#goal p{margin-inline:auto}
+#pay{justify-content:center;margin-top:12px}#pay input{width:110px}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:end;margin-bottom:12px}
+.wish{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 20px;padding:18px 0;border-top:2px solid var(--line);align-items:center}
+.bar{height:14px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:#f5a800}
+.tips{background:var(--gold)}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:16px 0;max-width:560px}
+label{font-weight:700;display:block}label input,label select{font-weight:400;margin-top:4px}
+.ideas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:12px;margin-top:16px}
+.ideas .item{margin:0;display:flex;flex-direction:column}.ideas .row{margin-top:auto}.ideas .row button{flex:1 1 auto}
+.err{color:var(--err);font-weight:700}.store.err{background:var(--card);border:2px solid currentColor;border-radius:12px;padding:12px;font-size:16px}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--btn);color:var(--on);border-radius:14px;padding:8px 8px 8px 18px;display:flex;gap:12px;align-items:center;width:max-content;max-width:calc(100% - 32px);z-index:2}
+#toast button{background:var(--on);color:var(--btn)}[hidden]{display:none!important}
+dialog{border:0;border-radius:20px;background:var(--card);color:var(--ink);padding:24px;width:min(420px,calc(100% - 32px))}dialog::backdrop{background:#0008}
+dialog label{margin:14px 0}
+body{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
+#nav{position:fixed;inset:auto 0 0;z-index:3;display:flex;justify-content:center;gap:2px;background:var(--card);border-top:2px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
+#nav button{flex:1;max-width:170px;min-height:54px;padding:4px;background:transparent;color:var(--ink);font-size:13px;line-height:1.2;white-space:nowrap}
+#nav svg{display:block;width:24px;height:24px;margin:0 auto 2px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#nav button[aria-current]{background:var(--btn);color:var(--on)}
+@media(min-width:681px){#nav [data-to=goal]{display:none}}
+@media(max-width:680px){.cols{grid-template-columns:minmax(0,1fr)}.wish{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<section class="hero" id="top"><div class="cols">
+<div><h1>Vad sparar du till?</h1><p>Skriv vad du vill ha, kolla priset och börja fylla burken.</p><p id="home" class="small store err" hidden></p>
+<form id="search"><input id="q" aria-label="Vad vill du ha?" placeholder="Till exempel en elgitarr" maxlength="100" autocomplete="off" required><button id="go">Sök</button></form>
+<div class="row" id="quick"></div>
+<div id="status" role="status"></div><div id="results"></div>
+<p><button class="soft" id="manual" type="button">Lägg till själv</button></p></div>
+<div id="goal"><svg id="jar" viewBox="0 0 330 330" role="img" aria-label="Sparburk"></svg>
+<h2 id="gname"></h2><p id="gtext"></p>
+<form id="pay" class="row"><label for="amt" style="flex-basis:100%">Hur mycket har du tjänat?</label><button type="button" data-add="20">+20 kr</button><button type="button" data-add="50">+50 kr</button><button type="button" data-add="100">+100 kr</button><input id="amt" type="number" step="1" inputmode="numeric" aria-label="Eget belopp i kronor" placeholder="Belopp"><button class="soft" name="in">Lägg i</button><button class="soft" name="out">Ta ut</button></form><p class="small store" role="status"></p></div>
+</div></section>
+<section id="mylist"><div class="head"><h2>Min lista</h2><b id="sum"></b></div><p class="small store"></p><div id="list"></div></section>
+<section class="hero" id="saved"><h2>Mina sparade tips</h2><div id="keep" class="ideas"></div><p id="nokeep">Inga sparade tips än. Tryck på Spara tips på en idé du gillar, så hamnar den här.</p></section>
+<section class="tips" id="tips"><h2>Så kan du tjäna ihop pengarna</h2>
+<p>Fråga alltid en vuxen innan du börjar. Beloppen är exempel, så kom överens om priset först.</p>
+<div class="set"><label>Hur gammal är du?<select id="age"></select></label><label>Sparar per vecka (kr)<input id="week" type="number" min="0" step="1" inputmode="numeric" placeholder="0"></label></div>
+<p id="when" class="price"></p>
+<div class="row" id="where"><button class="soft" data-w="">Alla</button><button class="soft" data-w="off">Offline</button><button class="soft" data-w="on">Online</button></div>
+<div class="set"><label>Sök bland idéerna<input id="tipq" type="search" maxlength="60" autocomplete="off" placeholder="Till exempel hund"></label><label>Kategori<select id="cat"><option value="">Alla kategorier</option></select></label></div>
+<div class="row"><button class="soft" id="mix" type="button">Blanda idéerna</button><span id="count" role="status"></span></div>
+<div id="tipstat" role="status"></div><div id="ideas" class="ideas"></div><p><button id="more" type="button">Visa fler</button></p>
+<h3 style="margin-top:28px">Tryggt på nätet</h3><p>Låt en vuxen sköta konton, betalningar och kontakt med köpare. Lämna aldrig ut adress, lösenord eller BankID. Betala aldrig för att få ett jobb. Träffa inte någon från nätet utan en vuxen.</p></section>
+<nav id="nav" aria-label="Gå till">
+<button type="button" data-to="top"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>Sök</button>
+<button type="button" data-to="goal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v4H7zM7 7c0 2-2 2-2 5v6q0 3 3 3h8q3 0 3-3v-6c0-3-2-3-2-5M5 15h14"/></svg>Burken</button>
+<button type="button" data-to="mylist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span id="navlist">Lista</span></button>
+<button type="button" data-to="saved"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-5-6 5z"/></svg><span id="navsaved">Sparat</span></button>
+<button type="button" data-to="tips"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M8.5 15C6.500 13.500 5.500 11.500 5.500 9.500a6.500 6.500 0 0 1 13 0c0 2-1 4-3 5.500z"/></svg>Tips</button></nav>
+<div id="toast" role="status" hidden><span></span><button type="button">Ångra</button></div>
+<dialog id="dlg" aria-labelledby="dh"><form id="edit"><h2 id="dh"></h2><label>Sak<input id="en" maxlength="100" required></label><label>Pris (kr)<input id="ep" type="number" min="1" step="1" inputmode="numeric" required></label><div class="row"><button>Spara</button><button type="button" class="soft" id="cancel">Avbryt</button></div></form></dialog>
+<dialog id="earn" aria-labelledby="eh"><form id="eform"><h2 id="eh">Hur mycket tjänade du?</h2><p id="ejob"></p><label>Belopp (kr)<input id="eamt" type="number" min="1" step="1" inputmode="numeric" required></label><div class="row"><button>Lägg i burken</button><button type="button" class="soft" id="ecancel">Avbryt</button></div></form></dialog>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const kr=n=>Math.round(n).toLocaleString('sv-SE')+' kr',link=u=>/^https:\/\//.test(u||'')?u:'';
+const num=v=>{const n=Math.round(Number(v));return Number.isFinite(n)&&n>0&&n<1e8?n:0};
+// namn, plats, från ålder, exempelbelopp, per, hur
+const IDEAS=[
+['Extra sysslor hemma','off',6,20,'gång','Dammsug, töm diskmaskinen eller städa hallen. Kom överens om vilka sysslor som ger pengar.'],
+['Panta burkar och flaskor','off',6,30,'kasse','Fråga släkt och grannar om du får ta deras pant. Gå till automaten tillsammans med någon.'],
+['Loppis','off',7,150,'loppis','Samla leksaker, böcker och kläder du vuxit ur. Sätt tydliga prislappar och ta med växel.'],
+['Sälja fika','off',8,100,'tillfälle','Baka bullar eller gör saft med en vuxen. Räkna bort vad ingredienserna kostade.'],
+['Vattna växter','off',8,30,'gång','Hjälp grannar som är bortresta. Skriv upp hur ofta varje växt ska ha vatten.'],
+['Kratta löv eller skotta snö','off',9,60,'gång','Fråga grannar ni känner. Titta på jobbet först och säg priset innan du börjar.'],
+['Tvätta bilar','off',9,80,'bil','Ta med hink, svamp och trasor. Fråga var det är tillåtet att tvätta.'],
+['Rasta hund','off',10,40,'promenad','Börja med en hund du känner och gå med ägaren första gången.'],
+['Mobilhjälp åt äldre','off',10,50,'gång','Visa hur man ringer video eller ordnar bilder. Låt personen själv skriva sina koder.'],
+['Barnvakt','off',13,70,'timme','Börja med familjer du känner och ha en vuxen som du kan ringa.'],
+['Sälja saker på nätet','on',7,80,'sak','Välj ut och fota saker du inte använder. En vuxen lägger ut annonsen från sitt konto.'],
+['Digitala inbjudningskort','on',9,50,'kort','Gör kalaskort till släkt och vänner. Visa två exempel så att de kan välja stil.'],
+['Rita på beställning','on',10,60,'bild','Rita husdjur eller figurer digitalt. En vuxen kan visa bilderna för personer ni känner.'],
+['Sälja eget pyssel','on',10,40,'sak','Gör armband, nyckelringar eller kort. En vuxen sköter sidan, betalningen och frakten.'],
+['Klippa filmer','on',13,100,'film','Klipp ihop semesterfilmer eller matcher åt familj och förening.'],
+['Läxhjälp på video','on',13,80,'timme','Hjälp ett yngre barn i ett ämne du kan bra. Boka via barnets förälder.']
+].map(([name,w,min,pay,per,how])=>({name,w,min,pay,per,how,cat:'Populära'}));
+// Två rader per grupp: kategori|plats|från ålder|exempelbelopp|per|början på namnet|hur, sedan idéerna med semikolon emellan
+const BANK=`Hemma|off|6|15|gång||Fråga hemma om sysslan kan ge extra pengar. Bestäm vad som ska vara klart innan du får betalt.
+Dammsug vardagsrummet;Dammsug trappan;Dammsug under soffan;Moppa köksgolvet;Moppa hallen;Damma bokhyllan;Damma lister;Putsa speglarna;Torka av dörrhandtag;Torka av lampknappar;Torka fönsterbrädorna;Städa badrumsskåpet;Skrubba handfatet;Städa hallen;Sortera skorna;Para ihop vantar;Rensa mössor och halsdukar;Städa garderoben;Sortera leksaker;Städa förrådet;Sortera verktygslådan;Sortera skruvar och spik;Rensa pennlådan;Testa alla pennor;Sortera batterier för återvinning;Gå ut med soporna;Sortera återvinningen;Vik kartonger;Skaka mattorna;Bädda alla sängar;Byt lakan;Städa balkongen;Tvätta utemöblerna;Sopa garagegolvet;Ordna spelhyllan;Räkna att pusslen är hela;Sortera familjens böcker;Ordna presentpapper och snören;Rengör fjärrkontrollerna;Torka av tangentbordet
+Kök och mat|off|8|20|gång||Kom överens hemma om vad som ingår. Be en vuxen hjälpa till med spis, ugn och vassa knivar.
+Töm diskmaskinen;Fyll diskmaskinen;Diska för hand;Torka disken;Duka till middag;Duka av och torka bordet;Rensa kylskåpet;Torka ur kylen;Sortera skafferiet;Kolla bäst före-datum;Skriv veckans matlista;Skriv inköpslistan;Packa upp maten;Förbered frukosten;Gör lördagsfrukost;Packa familjens matlådor;Gör mellanmål åt syskon;Skala potatis;Skölj och hacka grönsaker;Laga pannkakor;Laga pastasallad;Gör en hel middag;Rengör mikrovågsugnen;Torka köksluckorna;Ordna kryddhyllan;Ordna burkar och lock;Skrubba ugnsplåtar;Putsa diskbänken
+Tvätt och kläder|off|7|15|gång||Fråga först hur kläderna ska skötas. Börja med familjens egen tvätt.
+Sortera tvätten;Häng tvätten;Ta ner torr tvätt;Vik handdukar;Para ihop strumpor;Vik familjens kläder;Lägg in tvätt i skåpen;Borsta vinterskor;Putsa läderskor;Tvätta gympaskor;Ta bort noppor från tröjor;Rolla bort husdjurshår;Sy i en knapp;Laga ett litet hål;Byt snören i skor;Märk kläder med namn;Sortera urvuxna kläder;Packa undan sommarkläder;Packa undan vinterkläder;Packa idrottsväskor
+Trädgård|off|9|50|gång||Fråga grannar ni känner och titta på jobbet tillsammans. Använd handskar och lämna motordrivna maskiner åt vuxna.
+Kratta löv på gräsmattan;Kratta grusgången;Rensa ogräs i rabatten;Rensa ogräs mellan plattor;Vattna rabatter;Vattna krukor på balkongen;Vattna växthuset;Plocka fallfrukt;Plocka upp grenar;Plocka kottar;Sopa altanen;Sopa uppfarten;Plantera blomlökar;Plantera om krukväxter;Plantera sommarblommor;Så gräsfrön;Så morötter;Gräva ett trädgårdsland;Fylla på jord i pallkragar;Fylla på komposten;Vända komposten;Sprida bark;Plocka vinbär åt en granne;Plocka krusbär åt en granne;Plocka hallon åt en granne;Plocka äpplen från låga grenar;Plocka plommon från låga grenar;Skörda potatis;Skörda bönor;Binda upp tomater;Knipsa vissna blommor;Bygga ett insektshotell;Sätta upp vattenbad för fåglar;Tvätta blomkrukor;Tvätta trädgårdsredskap;Stapla ved;Bära in ved;Sortera trädgårdsförrådet;Ställa fram utemöbler;Plocka in utemöbler;Täcka växter inför vintern;Göra växtskyltar;Plocka sniglar;Städa lekstugan;Olja in trädgårdsbänken
+Vinter|off|9|50|gång||Klä dig varmt och börja när det är ljust. Håll dig borta från vägen och från tak med snö.
+Skotta en uppfart;Skotta en trappa;Skotta gången till soptunnan;Skotta fram en cykel;Skotta altanen;Sopa bort lätt snö;Sanda gången;Skrapa bilrutor;Borsta snö från bilen;Skotta fram brevlådan;Fylla på fågelmat;Bygga snölyktor;Bygga en snögubbe på beställning;Bära in julgranen;Bära ut julgranen;Sopa upp granbarr;Hänga upp julbelysning inomhus;Plocka ner julpynt;Putsa skidor;Torka skridskor efter åkning
+Djur|off|10|40|gång||Lär känna djuret med ägaren först. Fråga om mat, rutiner och vem du ska ringa om något händer.
+Gå kort hundpromenad;Gå lång hundpromenad;Lek med en hund;Borsta en hund;Tvätta hundtassar;Torka en blöt hund;Träna en hund på sitt;Träna en hund på vacker tass;Göra en nosbana;Baka hundkex åt en granne;Mata en katt;Lek med en katt;Borsta en katt;Rensa kattlådan;Vara kattvakt över helgen;Mata kaniner;Städa kaninburen;Plocka maskrosblad till kaniner;Bygga en kaninbana;Mata marsvin;Städa marsvinsburen;Vara hamstervakt;Städa hamsterburen;Mata fiskar;Rengöra akvarieglaset;Vara fågelvakt;Städa fågelburen;Mata höns;Plocka ägg;Städa hönshuset;Mocka en box;Borsta en ponny;Putsa sadel och träns;Fylla hö i nät;Sopa stallgången;Fylla vattenskålar;Tvätta hundfilten;Tvätta matskålar;Sortera husdjurets leksaker;Sy en kattleksak;Fläta ett hundrep;Hålla sällskap åt valp;Hålla sällskap åt gammal hund;Skriva en skötsellista åt en djurägare
+Ärenden|off|9|30|ärende||Gör ärenden åt människor familjen känner. Säg hemma vart du går och följ inte med in till någon okänd.
+Handla mjölk och bröd;Handla frukt;Hämta ett paket med vuxen;Posta brev;Hämta tidningen;Ta in posten åt en granne;Gå med pant åt en granne;Bära matkassar;Gå till återvinningen;Lämna böcker på biblioteket;Hämta böcker på biblioteket;Lämna kläder till second hand;Köpa blommor åt någon;Leverera en present i kvarteret;Dela ut inbjudningar till grannar;Hämta fredagsbullar;Ställa ut soptunnan;Ta in soptunnan;Tömma en grannes brevlåda under semestern;Vädra åt en granne;Följa ett yngre barn till skolan;Hämta ett syskon från träningen;Lämna tillbaka lånade saker;Köpa frimärken;Köpa skolmaterial åt en familj;Hjälpa till att packa en bil;Packa en picknick åt grannen;Bära kartonger vid flytt;Packa flyttkartonger;Märka flyttkartonger;Packa upp efter en flytt;Bära upp saker från källaren
+Hjälpa äldre|off|10|40|gång||Hjälp någon familjen redan känner. Rör aldrig personens bankkort, koder eller pengar.
+Läs tidningen högt;Läs en bok högt;Spela kort tillsammans;Spela schack tillsammans;Lägg pussel tillsammans;Gå en promenad tillsammans;Fika och prata;Skriv ner berättelser från förr;Sortera gamla foton;Skriv namn på gamla foton;Sätt in foton i album;Skriv julkort åt någon;Skriv adresser på kuvert;Hjälp till att slå in presenter;Byt batteri i klockan;Ställ om klockor till sommartid;Leta efter borttappade glasögon;Trä nålar;Nysta garn;Vattna blommor åt mormor eller farfar;Duka för kaffebjudning;Diska efter kaffebjudning;Baka tillsammans med en äldre;Ordna en hylla så att allt nås;Hämta saker från höga och låga skåp;Läs upp recept under matlagning;Skriv en stor och tydlig telefonlista;Skriv en tydlig veckokalender;Hjälp till med korsordet;Sjung eller spela för en äldre
+Barn|off|13|70|timme||Börja hos familjer du känner. Ha alltid en vuxen nära eller lätt att ringa.
+Leka med barn medan föräldern jobbar hemma;Vara barnvakt en eftermiddag;Vara barnvakt en kväll;Läsa godnattsagor;Hjälpa barn med läsläxan;Hjälpa barn med mattespel;Öva stavning;Öva klockan;Öva cykling i lugn miljö;Öva bollkast;Öva hopprep;Gå till lekplatsen;Leda en skattjakt;Leda pysselstund;Leda dansstund;Leda lekar inomhus;Leda lekar på gården;Bygga koja;Bygga med klossar;Bygga tågbana;Göra lera hemma;Ha dockteater;Ha högläsningsklubb;Ha ritklubb;Ha brädspelsklubb;Göra mellanmål med barn;Packa barnets förskoleväska;Städa barnrum tillsammans;Hjälpa till vid familjens semester;Hjälpa till på en förälders jobbmöte hemma
+Cykel och fordon|off|10|50|gång||Tvätta där det är tillåtet och fråga vilka medel som får användas. Bromsar och andra viktiga delar kontrolleras av en vuxen.
+Tvätta en cykel;Pumpa cykeldäck;Smörja en cykelkedja;Putsa cykelreflexer;Tvätta en barnvagn;Pumpa barnvagnens däck;Tvätta en sparkcykel;Tvätta en kickbike;Dammsuga en bil;Torka bilens instrumentbräda;Putsa bilrutor inifrån;Tvätta bilmattor;Tvätta fälgar;Rensa skräp ur bilen;Sortera bagageutrymmet;Dammsuga en husvagn;Städa en husvagn;Tvätta en släpvagn;Skrubba en roddbåt på land;Städa inuti en båt;Tvätta flytvästar;Sortera fiskelådan;Tvätta en gräsklippare som är avstängd;Tvätta en skottkärra;Rengöra en bilbarnstol;Dekorera en cykelkorg;Sätta reflexer på cyklar;Ordna familjens cykelställ
+Baka|off|8|100|omgång|Baka och sälj |Baka med en vuxen och skriv upp alla ingredienser för den som har allergi. Räkna bort vad allt kostade.
+kanelbullar;kardemummabullar;vaniljbullar;blåbärsbullar;lussekatter;semlor;chokladbollar;kladdkaka;morotskaka;sockerkaka;tigerkaka;äppelkaka;äppelpaj;blåbärspaj;hallonpaj;rabarberpaj;smulpaj;bananbröd;citronkaka;kärleksmums;silviakaka;rulltårta;drömrulltårta;hallongrottor;chokladsnittar;kolasnittar;drömmar;finska pinnar;schackrutor;havrekakor;pepparkakor;chocolate chip cookies;jordgubbstårta;prinsesstårta;muffins med blåbär;muffins med choklad;muffins med banan;cupcakes;brownies;blondies;havreflarn;kokostoppar;mazariner;biskvier;maränger;wienerbröd;våfflor;pannkakor;scones;tekakor;frallor;limpor;knäckebröd;fröknäcke;focaccia;baguetter;pizzabullar;ostbågar av smördeg;grissini;tunnbröd;hönökakor;polarbröd;glutenfria kakor;veganska kakor;gifflar;pretzels;munkar från ugnen;äppelmunkar;pepparkakshus;födelsedagstårtor
+Fika och godis|off|8|80|tillfälle|Sälj |Håll rent, visa ett tydligt pris och ha en vuxen med. Fråga om lov innan du sätter upp ett bord.
+hemgjord saft;lemonad;iste;varm choklad;äppelmust;smoothies;fruktsallad;fruktspett;vattenmelon i bitar;jordgubbar i bägare;popcorn;kolapopcorn;kola;fudge;ischoklad;knäck;chokladdoppade jordgubbar;chokladtryfflar;marmeladgodis;rocky road;rostade nötter;godispåsar;isglass;hemgjord glass;mackor;toast;wraps;pastasallad i bägare;korv med bröd;grönsaksstavar med dipp;müsli i burk;granola i burk;torkade äppelringar;hemgjord sylt;äppelmos;kakmix i burk;kryddblandning i burk;varm choklad-mix i burk
+Pyssel|off|7|40|sak|Gör och sälj |Gör tre exempel först och visa för släkt och vänner. Räkna ut vad materialet kostar innan du sätter priset.
+vänskapsarmband;pärlarmband;pärlhalsband;pärlringar;örhängen av lera;nyckelringar av pärlor;nyckelringar av läder;nyckelringar av filt;bokmärken av papper;bokmärken med tofs;pärlplattor;kylskåpsmagneter;knappmärken;broscher;hårsnoddar;hårspännen;pannband;stickade halsdukar;virkade mössor;virkade grytlappar;virkade djur;stickade vantar;tygväskor;tygpåsar;små necessärer;pennfack;kuddfodral;små gosedjur;filtdjur;dockkläder;dockmöbler;tvålar;doftpåsar;badsalt i burk;ljus;ljuslyktor;krukor med målat mönster;underlägg;tavlor med torkade blommor;pressade blommor i ram;målade stenar;stenfigurer;snäckhalsband;drömfångare;vindspel;garnbollar;garntavlor;makraméhängen;vävda mattor till dockskåp;vävda väggbonader;origamidjur;origamilådor;pappersblommor;kort med popup;födelsedagskort;tackkort;brevpapper;kuvert;anteckningsböcker;dagböcker;presentetiketter;presentpåsar;presentrosetter;girlanger;namnskyltar till dörrar;tavelramar;pennställ;förvaringslådor;smyckesskrin;sparbössor;lerfigurer;lerskålar;miniatyrmat i lera;slajm;stressbollar;fidgetleksaker;snurror;drakar;pilbågar av papper;masker;kronor;trollstavar;superhjältemantlar;handdockor;fingerdockor;memoryspel;egna brädspel;egna kortspel;pussel av egna bilder;fågelholkar;batiktröjor;målade tygkassar;armband av paracord;reflexhängen
+Högtider|off|7|40|sak|Gör och sälj |Börja minst tre veckor före högtiden och ta emot beställningar. Då vet du hur många du ska göra.
+julkort;julgranskulor;julstjärnor av papper;halmfigurer;pepparkaksgirlanger;julkransar;adventsljusstakar av trolldeg;adventskalendrar;paketkalendrar;tomtar av garn;tomtar av kottar;snöflingor av papper;julklappsetiketter;inslagna julgodispåsar;hyacinter i fin kruka;julgrupper;luciakronor av papper;stjärngossestrutar;nyårshattar;nyårstutor;nyårsspådomar;alla hjärtans dag-kort;hjärtgirlanger;hjärtan av trolldeg;fastlagsris;påskris;målade ägg;påskkort;påskharar av filt;kycklingar av garn;påskäggsjakter;påskpynt till fönster;valborgsbuketter;morsdagskort;morsdagsbuketter;farsdagskort;studentkort;studentgirlanger;små flaggor till nationaldagen;blomsterkransar till midsommar;midsommarpynt;kräftskivelyktor;kräftskivehattar;halloweenmasker;halloweengirlanger;pumpalyktor;spindlar av piprensare;spöken av tyg;dopkort;bröllopskort;skolavslutningskort;tackpresenter till lärare
+Odla|off|8|30|kruka|Odla och sälj |Börja med billiga frön och skriv upp när du sådde. Sälj när plantan är stark.
+basilika;persilja;gräslök;mynta;koriander;timjan;oregano;dill;rosmarin;citronmeliss;tomatplantor;chiliplantor;paprikaplantor;gurkplantor;squashplantor;pumpaplantor;sallad;rucola;spenat;mangold;grönkål;rädisor;morötter;sockerärtor;bönor;potatis;rödbetor;vitlök;jordgubbsplantor;smultronplantor;solrosor;ringblommor;krasse;tagetes;luktärtor;blåklint;vallmo;rosenskära;penséer;tulpaner i kruka;påskliljor i kruka;pelargonsticklingar;ampelliljor;elefantöron;suckulenter;kaktusar;garderobsblommor;monsterasticklingar;avokadoplantor;citronplantor från kärna;vetegräs till katter;mikrogrönt;ärtskott;minimiljöer i glasburk;egna fröpåsar;buketter från egen trädgård
+Loppis|off|7|30|sak|Sälj på loppis: |Fråga hemma vad du får sälja. Se till att saken är hel och ren och sätt på en tydlig prislapp.
+bilderböcker;kapitelböcker;serietidningar;pocketböcker;kokböcker;pussel;brädspel;kortspel;gosedjur;dockor;leksaksbilar;leksaksdjur;träleksaker;tågbanor;sandleksaker;vattenleksaker;badringar;bollar;hopprep;rockringar;utklädningskläder;barnkläder;babykläder;jeans;t-shirtar;tröjor;klänningar;jackor;regnkläder;overaller;mössor;vantar;halsdukar;kepsar;sommarskor;stövlar;vinterskor;gympaskor;ryggsäckar;väskor;smycken;solglasögon;paraplyer;filmer på dvd;cd-skivor;vinylskivor;affischer;tavlor;fotoramar;vaser;ljusstakar;blomkrukor;muggar;tallrikar;glas;skålar;kakburkar;bakformar;köksredskap;dukar;gardiner;kuddar;filtar;mattor;lampor;klockor;speglar;korgar;förvaringsburkar;pennor och block;pysselmaterial;garn;tygbitar;knappar;julpynt;påskpynt;kalaspynt;trädgårdssaker;små verktyg;campingsaker
+Sälja på nätet|on|8|80|sak|Sälj på nätet: |Fota i dagsljus och berätta ärligt om skicket. En vuxen lägger upp annonsen, tar betalt och skickar.
+samlarkort;fotbollskort;hockeykort;legosatser;legofigurer;lösa legobitar i kilopris;tv-spel;handkontroller;gamla spelkonsoler;mobilskal;gamla mobiler;hörlurar;högtalare;surfplattor;datormöss;tangentbord;kameror;miniräknare;cyklar;sparkcyklar;skateboards;inlines;skridskor;skidor;pjäxor;snowboards;pulkor;ishockeyklubbor;innebandyklubbor;fotbollsskor;tennisracketar;badmintonset;simfenor;ridkläder;ridstövlar;danskläder;dansskor;judodräkter;målvaktshandskar;gitarrer;ukulelen;keyboards;blockflöjter;notböcker;notställ;barnstolar;barnbord;skrivbord;skrivbordslampor;bokhyllor;sängkläder;barnvagnar;babyleksaker;dockvagnar;dockhus;radiostyrda bilar;drönare för barn;modelltåg;modellbilar;actionfigurer;samlarfigurer;mangaböcker;serier i samlingspaket;kompletta bokserier;kurslitteratur åt syskon;frimärken;gamla vykort;mynt från samling;märkeskläder;festkläder;kostymer till barn;klädpaket efter storlek;leksakspaket;pysselpaket;retroprylar;gamla radioapparater;armbandsur;tält;sovsäckar;vandringsryggsäckar
+Digital design|on|10|60|uppdrag|Designa |Använd ett gratis ritprogram och gör tre prov. Låt en vuxen hjälpa dig att hitta kunder ni känner.
+kalasinbjudningar;bröllopsinbjudningar;dopinbjudningar;studentinbjudningar;menyer;bordsplaceringskort;loppisaffischer;konsertaffischer;teateraffischer;matchaffischer;klubblogotyper;bandlogotyper;logotyper till små företag;lagmärken;klistermärken;t-shirttryck;mugtryck;tygkassetryck;mobilbakgrunder;datorbakgrunder;profilbilder;kanalbilder;miniatyrbilder till videor;bilder till sociala medier;kalendrar;veckoplanerare;läxplanerare;städscheman;träningsscheman;matlistor;sparplaner;receptkort;etiketter till sylt;etiketter till skolböcker;namnlappar;diplom;medaljtryck;presentkort;rabattkuponger till loppis;visitkort;flygblad;broschyrer;klubbtidningar;skoltidningar;presentationer;fotokollage;digitala fotoalbum;släktträd;kartor över en skattjakt;bingobrickor;målarbilder;arbetsblad;flashcards;spelkort;brädspelsplaner;emojis;avatarer;pixelbilder;mönster till pärlplattor;stickmönster;virkmönster;vykort;nyhetsbrev;menytavlor;öppettiderskyltar
+Video och animation|on|12|100|film|Klipp eller gör |Visa bara människor som har sagt ja. Lämna filmen direkt till kunden i stället för att lägga ut den.
+semesterfilmer;födelsedagsfilmer;bröllopsfilmer åt släkt;studentfilmer;babyfilmer;husdjursfilmer;matchhöjdpunkter;träningsfilmer;danstävlingsfilmer;konsertfilmer;teaterfilmer;skolprojektfilmer;reklamfilmer för loppis;presentationsfilmer för föreningar;intervjufilmer med släktingar;receptfilmer;pysselfilmer;instruktionsfilmer;stop motion-filmer;legofilmer;lerfilmer;tecknade kortfilmer;animerade logotyper;animerade julkort;animerade gratulationer;animerade klistermärken;intron till videor;outron till videor;undertexter;textade översättningar;bildspel med musik;före och efter-filmer;timelapsefilmer;slowmotionfilmer;trailers till böcker;trailers till skolpjäser;rundturer i en klubbstuga;filmer om hembygden
+Foto|on|10|60|uppdrag|Fota eller fixa |Fråga alltid innan du fotar någon. Leverera bilderna digitalt och lägg inte ut dem utan lov.
+husdjursporträtt;familjebilder;syskonbilder;lagbilder;matchbilder;kalasbilder;klassbilder åt en förening;loppisbilder;annonsbilder åt grannar;bilder på hantverk;bilder på bakverk;bilder till en meny;trädgårdsbilder;blomsterbilder;naturbilder som kort;årstidsbilder;solnedgångar som tavlor;närbilder av insekter;bilder av båtar;bilder av bilar;bilder av cyklar;gamla repiga bilder;röda ögon i bilder;mörka bilder;bakgrunder i bilder;svartvita versioner;färgläggning av gamla foton;inskanning av gamla foton;inskanning av barnteckningar;sortering av digitala bilder;fotoböcker;fotokalendrar;fotokort;tack-kort med bild;fotobås till fest;bilder till en webbsida
+Rita|on|8|50|bild|Rita |Visa tidigare bilder och fråga vilken stil kunden vill ha. En vuxen hjälper dig med kontakt och betalning.
+hundporträtt;kattporträtt;hästporträtt;kaninporträtt;familjeporträtt;kompisporträtt;tecknade figurer;mangafigurer;superhjältar;monster;drakar som tavlor;dinosaurier;enhörningar;robotar;rymdskepp;sagoslott;kartor till fantasivärldar;egna seriestrippar;serietidningssidor;bokomslag;bilder till sagor;bilder till dikter;bilder till skolpjäser;kundens hus;kundens sommarstuga;kundens bil;kundens båt;favoritplatser;stadssilhuetter;fjällandskap;hav och strand;skogar;blommor;frukter;maträtter;namn i fina bokstäver;citattavlor;födelsetavlor;stjärntecken;fotbollsspelare i egen stil;dansare;musikinstrument;leksaker;mandalas;mönster till presentpapper;mönster till tyg;väggbilder till barnrum;teknikbilder av uppfinningar;årstidstavlor
+Musik och ljud|on|11|70|uppdrag|Gör |Använd bara egna ljud eller ljud du får använda. Spela in lugnt och lämna en kort provbit först.
+födelsedagssånger;godnattsånger;ringsignaler;aviseringsljud;introlåtar till poddar;introlåtar till videor;lugn bakgrundsmusik;beats;låtsastrailerröster;högläsning av egna sagor;ljudsagor på beställning;podd om en hobby åt en förening;poddklippning;brusrensning av ljud;ljudeffekter till spel;ljudeffekter till teater;musiklistor till kalas;musiklistor till träning;musiklistor till fest;ljudhälsningar;telefonsvararhälsningar;ackordblad;enkla noter;övningsspår för kör;övningsspår för blåsinstrument;karaokespår av egna låtar;introduktionsljud till matcher;ljudguide till hembygden
+Läxhjälp online|on|12|80|timme|Hjälp yngre barn online med |Boka genom barnets förälder och ha en vuxen i närheten. Välj ett ämne du själv kan bra.
+addition och subtraktion;multiplikation;division;bråk;procent;geometri;textuppgifter;klockan;läsning;läsförståelse;stavning;skrivstil;grammatik;berättelser;bokrecensioner;engelska glosor;engelskt uttal;spanska glosor;franska glosor;tyska glosor;geografi;länder och huvudstäder;Sveriges landskap;historia;samhällskunskap;biologi;fysik;kemi;teknik;programmering;musikteori;presentationer;studieplanering;provplugg;modersmål
+Lär ut|off|11|70|lektion|Lär någon |Planera tre enkla övningar innan lektionen. Håll till där en vuxen finns i närheten.
+spela schack;lösa Rubiks kub;spela gitarr;spela piano;spela ukulele;spela trummor;sjunga;läsa noter;dansa;stå på händer;hjula;hoppa hopprep;jonglera;göra korttrick;åka skateboard;åka inlines;åka skridskor;cykla;dribbla en fotboll;skjuta i basket;kasta frisbee;spela badminton;spela bordtennis;spela innebandy;serva i tennis;virka;sticka;brodera;sy för hand;fläta hår;göra vänskapsarmband;vika origami;rita manga;måla akvarell;skriva kalligrafi;baka bullar;laga pannkakor;knyta knopar;tälja säkert med en vuxen;känna igen fåglar;känna igen växter;läsa karta;använda kompass;prata grundläggande engelska;teckna några ord på teckenspråk;spela ett strategispel;fotografera;göra stop motion;packa för vandring;plantera frön
+Kalas och fest|off|10|80|tillfälle||Kom överens om tid, pris och vad som ingår. Det ska finnas en ansvarig vuxen på plats.
+Duka för kalas;Blåsa upp ballonger;Göra ballongdjur;Ansiktsmåla;Leda kalaslekar;Leda en frågesport;Leda bingo;Ordna skattjakt;Ordna fiskdamm;Fylla godispåsar;Göra fiskdammspåsar;Servera tårta;Servera saft;Ta emot gäster;Hänga upp jackor;Ta hand om presenterna;Skriva upp vem som gav vad;Sköta musiken;Vara dj på barndisco;Leda limbo;Leda karaoke;Göra en fotohörna;Ta bilder på festen;Göra en pysselhörna;Göra en pärlhörna;Göra glitterstatueringar;Göra en popcornstation;Göra en glasstation;Göra en utklädningshörna;Leda ett minigympapass;Städa efter kalas;Diska efter fest;Plocka ihop pant efter fest;Göra bordspynt;Vika fina servetter;Skriva placeringskort;Sätta upp girlanger;Plocka ner pynt
+Teknikhjälp|off|11|60|gång||Låt ägaren själv skriva alla lösenord och koder. Gör aldrig bankärenden åt någon.
+Visa hur man ringer videosamtal;Visa hur man skickar bilder;Visa hur man gör text större;Visa hur man sparar en kontakt;Visa hur man söker på nätet;Visa hur man använder kartor;Visa hur man lyssnar på podd;Visa hur man lånar e-böcker;Visa hur man använder ficklampan;Visa hur man ställer larm;Visa hur man delar ett dokument;Visa hur man skriver ut;Koppla in en skrivare;Koppla in högtalare;Para ihop hörlurar;Ansluta en spelkonsol;Ställa in kanaler på tv:n;Byta batterier i fjärrkontroller;Ordna sladdar bakom tv:n;Märka laddare;Rengöra en skärm;Rensa dubbla bilder;Ordna mappar på datorn;Flytta foton till en hårddisk;Göra en digital fotoram;Göra en egen spellista;Skriva en enkel mobilguide;Skriva en enkel datorguide;Lägga in möten i en kalender;Göra en delad inköpslista;Göra ett enkelt kalkylblad;Visa hur man känner igen bluffmejl;Sätta skärmskydd på mobilen;Visa kortkommandon;Hjälpa till med en smart lampa;Hjälpa till med en robotdammsugare
+Skriva|on|11|50|text|Skriv |Skriv med egna ord och låt kunden läsa ett utkast. Gör aldrig någon annans skoluppgift åt dem.
+födelsedagsverser;julklappsrim;bröllopsverser;tacktal;studentverser;sagor med kundens barn i;godnattsagor;spökhistorier;detektivgåtor;äventyr i flera delar;texter till sånger;dikter på beställning;skämtsamlingar;gåtor;frågesporter;korsord;ordflätor;ledtrådar till skattjakt;manus till pjäser;manus till korta filmer;repliker till dockteater;loppisannonser;texter till försäljningsannonser;matchreferat;nyheter till klubbens sida;intervjuer med lokala personer;familjetidningar;reseberättelser;recept med egna tips;bruksanvisningar till spel;bokpresentationer;namnförslag till husdjur;slogans till loppis;texter till vykort;renskrift av handskrivna brev;renskrift av släktens recept
+Kod och spel|on|12|100|uppdrag|Bygg |Börja med något litet som du kan visa. En vuxen sköter konton, avtal och betalning.
+ett enkelt plattformsspel;ett labyrintspel;ett quizspel;ett memoryspel på nätet;ett matematikspel;ett glosspel;ett kapplöpningsspel;ett klickspel;ett textäventyr;ett skattjaktsspel;en digital julkalender;en kalassida;en bandsida;en klubbsida;en portfoliosida;en receptsida;en loppissida;en släktsida;en husdjurssida;en nedräkning;en tärningsapp;en slumpgenerator;en poängräknare;en att göra-lista;en sparräknare;en träningstimer;en pomodoroklocka;en väderpanel;en enkel chattbot med färdiga svar;en världskarta i ett byggspel;ett hus i ett byggspel;en hinderbana i ett byggspel;en 3d-modell;en 3d-nyckelring;en 3d-namnskylt;en 3d-spelfigur;pixelgrafik till spel;banor till spel;en webbenkät;ett bokningsschema;ett kalkylblad för en klubb
+Föreningar och evenemang|off|11|60|pass||Fråga ledaren i en förening du känner. Ta reda på vem som är ansvarig vuxen under passet.
+Sälja fika på match;Sälja program;Dela ut nummerlappar;Dela ut vatten vid lopp;Räkna varv;Hålla koll på poängtavlan;Vara bollkalle;Pumpa bollar;Tvätta västar;Sortera klubbens utrustning;Städa klubbstugan;Krita linjer med ledare;Ställa ut koner;Plocka in koner;Hjälpa till på träningsläger;Hjälpa till på simskola från land;Hjälpa till på gymnastikskola;Hjälpa till på bibliotekets aktivitet;Riva biljetter på teater;Dela ut teaterprogram;Bygga dekor;Måla kulisser;Hjälpa till med rekvisita;Sköta garderoben;Ställa fram stolar;Plocka undan stolar;Plocka skräp efter evenemang;Sätta upp affischer med lov;Sköta en kaststation;Sköta en loppisplats åt någon;Hjälpa till på julmarknad;Hjälpa till på bondens marknad
+Återbruk|off|8|40|sak|Gör om och sälj |Använd rena saker som ni får ta. Be en vuxen göra det som kräver vassa eller varma verktyg.
+glasburkar till lyktor;glasflaskor till vaser;konservburkar till pennställ;konservburkar till krukor;mjölkpaket till fågelmatare;mjölkpaket till plånböcker;äggkartonger till odlingslådor;tidningar till presentpåsar;gamla kartor till kuvert;serietidningar till askar;gamla böcker till hemliga gömmor;jeans till väskor;jeans till pennfack;t-shirtar till tygkassar;t-shirtar till mattor;skjortor till förkläden;strumpor till dockor;strumpor till kattleksaker;ulltröjor till grytlappar;lakan till bärpåsar;tygrester till hårsnoddar;tygrester till vimplar;knappar till armband;knappar till tavlor;korkar till underlägg;korkar till stämplar;pinnar till tavelramar;drivved till ljusstakar;gamla skedar till växtskyltar;gamla koppar till krukor;pallkragar till hundbäddar;små lådor till hyllor;pusselbitar till magneter;legobitar till nyckelringar;gamla tangenter till smycken;cykelslangar till armband
+Uppträda|off|9|100|tillfälle||Öva hela numret hemma först. Fråga om lov för platsen och ha en vuxen med.
+Trolla på kalas;Trolla för släkten;Sjunga på födelsedag;Sjunga luciasånger;Spela instrument på fest;Spela på en marknad;Spela julmusik;Uppträda med dans;Uppträda med rockring;Jonglera på kalas;Ha dockteater på kalas;Berätta spökhistorier;Berätta sagor på bibliotek;Stå på scen med stand up;Läsa egna dikter;Vara konferencier;Vara clown;Vara utklädd sagofigur;Vara tomtenisse;Vara påskhare;Göra såpbubbelshow;Göra en minicirkus;Göra skuggteater;Göra improvisationsteater;Visa hundtrick;Spela musik på vernissage
+Hyra ut och låna ut|off|9|40|dag|Hyr ut |Fråga hemma först och skriv upp vem som lånar. Kom överens om vad som händer om något går sönder.
+brädspel;pussel till semestern;kubbspel;krocketspel;badmintonset;fotbollsmål;discolampa;karaokemikrofon;popcornmaskin;våffeljärn;saftdunk med kran;kalaspynt;ballongpump;utklädningskläder;halloweenkostymer;luciakläder;pulka;snöskovel;tält;sovsäck;luftmadrass;picknickfilt;kylväska;ryggsäck;loppisbord;klädställ;prislappsset;verktyg för pepparkakshus;bakformar;stor kastrull med lock
+Digitala hälsningar|on|6|20|hälsning|Gör en digital hälsning: |Gör hälsningen på en vuxens mobil eller dator. Den vuxna skickar den till släkt och vänner som har beställt.
+grattis på födelsedagen;grattis på namnsdagen;god jul;gott nytt år;glad påsk;glad midsommar;trevlig sommar;glad alla hjärtans dag;grattis på mors dag;grattis på fars dag;krya på dig;tack för hjälpen;tack för presenten;lycka till på provet;lycka till på matchen;grattis till körkortet;grattis till studenten;grattis till nya jobbet;grattis till bebisen;grattis till bröllopet;välkommen hem;jag saknar dig;du är bäst;trevlig resa;välkommen till vårt kalas
+Digitalt för yngre|on|6|20|sak||Gör det tillsammans med en vuxen på familjens dator eller platta. Börja med släkt och vänner som kunder.
+Rita en digital teckning åt mormor eller farfar;Rita familjens husdjur på plattan;Rita en mobilbakgrund med fingret;Gör en egen färgbok på plattan;Gör ett digitalt memory med egna bilder;Gör en digital bilderbok;Läs in en saga åt ett yngre syskon;Läs in en godnattsaga åt en kusin;Sjung in en födelsedagssång;Spela in fem roliga skämt;Spela in en gåta om dagen i en vecka;Gör en stop motion-film med leksaker;Gör en dockteaterfilm åt släkten;Fota leksaker till en vuxens annons;Fota böcker till en vuxens annons;Välj ut familjens bästa semesterbilder;Hitta på namn till ett digitalt fotoalbum;Gör ett bildspel från en utflykt;Gör en väderrapport på film åt släkten;Gör ett nyhetsprogram om familjen;Gör en rundtur på film i ditt legobygge;Gör en frågesport åt släkten på videosamtal;Led bingo åt släkten på videosamtal;Visa ett trolleritrick på videosamtal;Ha en liten konsert på videosamtal
+Presentationer|on|9|50|presentation|Gör en presentation om |Fråga kunden vad som ska vara med och visa ett utkast. Använd egna bilder eller bilder ni får använda.
+en familjs semester;släktens historia;en 50-årings liv;ett brudpar;en förenings år;ett lags säsong;en pensionärs arbetsliv;ett husdjurs första år;en trädgård genom årstiderna;ett husbygge före och efter;en ort och dess sevärdheter;en vandringsled;ett hantverk som någon säljer;en hobby;en loppis och det som säljs;en klubb för nya medlemmar;säkerhetsregler i en klubbstuga;en kalaslokal;sommarstugan för gäster;familjens bästa recept
+Digitala mallar|on|10|40|mall|Gör en digital mall för |Gör mallen enkel och testa att skriva ut den. En vuxen kan sälja den som fil från sitt konto.
+veckopeng;sparmål;läsdagbok;läxor;läsårets prov;morgonrutiner;kvällsrutiner;städning per rum;veckomeny;inköpslista;packlista till skolutflykt;packlista till sommarläger;packlista till fjällsemester;packlista till strandsemester;kalasplanering;gästlista;önskelista;tackkortslista;husdjurets vaccinationer och foder;hundvaktens instruktioner;barnvaktens instruktioner;växtvattning;odlingskalender;träningsdagbok;fotbollsmatcher;ridlektioner;musikövning;filmer att se;böcker att läsa;resedagbok;fågelskådning;samlarkort;receptsamling;födelsedagar i släkten;vem som gör vad hemma
+Digitala frågesporter|on|9|40|frågesport|Gör en digital frågesport om |Skriv tjugo frågor och kontrollera svaren i två källor. Sälj den till kalas, klubbar eller släkt.
+djur;hundraser;hästar;dinosaurier;rymden;fotboll;ishockey;olympiska spelen;Sveriges landskap;världens flaggor;huvudstäder;mat från olika länder;godis och fika;sagor;barnböcker;tecknade filmer;musik från olika årtionden;tv-spel;superhjältar;vikingar;kungar och drottningar;uppfinningar;människokroppen;hav och fiskar;svenska fåglar;träd och blommor;bilar;jul;påsk;halloween;familjens egna minnen;födelsedagsbarnet
+Datorhjälp på distans|on|12|60|gång||Hjälp bara människor familjen känner, via videosamtal med en vuxen nära. Ta aldrig emot lösenord eller koder.
+Namnge och sortera skannade papper;Skriv in recept i ett dokument;Skriv in en adresslista åt en släkting;Skriv in en förenings inventarielista;Skriv in resultat från en turnering;Gör ett tävlingsschema;Gör ett spelschema till en serie;Räkna ut en tabell åt en klubb;Gör diagram av en förenings siffror;Sortera svar från en enkät;Korrekturläs en inbjudan;Korrekturläs en klubbtidning;Korrekturläs en webbsida;Testa att länkar på en webbsida fungerar;Testa en webbsida på mobil;Testa ett spel som en kompis gjort;Skriv en lista med fel i en app som en bekant bygger;Skriv bildtexter till en klubbsida;Skriv textbeskrivningar till bilder;Jämför priser åt en släkting;Leta fram busstider till en utflykt;Leta fram museer till en familjeresa;Gör en reseplan på en karta;Gör en delad kalender åt ett lag;Gör en delad fotomapp efter ett kalas;Gör en spellista efter önskemål;Gör en digital receptbok;Gör en digital tipspromenad;Gör ett digitalt gästboksformulär;Gör en översikt över släktens födelsedagar
+Kurser och klubbar online|on|13|70|träff|Håll en träff online om |Bjud bara in barn vars föräldrar ni känner. En vuxen skapar mötet och är med hela tiden.
+att rita djur;att rita manga;att rita ansikten;origami;pärlarmband;virkning;stickning;schack för nybörjare;schacköppningar;korttrick;trolleri;enkel programmering;pixelbilder;stop motion;fotografering med mobil;videoklippning;skrivande av sagor;skrivande av sånger;gitarrackord;ukulele;sång;dans;stretching;jonglering;böcker som alla läst;brädspel på nätet;att bygga i ett byggspel;baka samtidigt hemma;frågesport varje vecka;engelsk konversation
+Till spelare|on|10|50|uppdrag|Gör till spelare: |Kunderna kan vara kompisar som föräldrarna känner. Sälj aldrig spelkonton och byt inte saker mot pengar i spelet om reglerna säger nej.
+en egen avatar;en lagbild;en laglogotyp;ett klanmärke;en profilbanner;en skärmram till sändningar;en paus-skärm;en startskärm;en slutskärm;en egen muspekare;ikoner till en kanal;en ritad karta över en spelvärld;en nybörjarguide;en guide med bilder;en guide på svenska;en ordlista med spelord;ett turneringsschema;en poängtavla;diplom till en turnering;affisch till en turnering;en höjdpunktsfilm;en byggritning;en ritning till ett slott;en ritning till en stad;en ritning till en berg-och-dalbana;idéer till ett bygge;en egen berättelse till ett rollspel;rollspelsfigurer;rollspelskartor;gåtor till ett rollspel
+Tryck på beställning|on|12|60|motiv|Gör ett eget motiv till |Rita allt själv och använd inga kända figurer eller märken. En vuxen har kontot hos tryckeriet.
+muggar;t-shirtar;huvtröjor;tygkassar;kepsar;strumpor;kuddar;filtar;affischer;pussel;spelkort;anteckningsböcker;mobilskal;musmattor;vattenflaskor;matlådor;förkläden;klistermärkesark;knappar;magneter;nyckelringar;väggkalendrar;vykort;presentpapper;babybodys;hundhalsdukar;klubbtröjor;ryggsäckar`.split('\n');
+const groups=[];
+for(let i=0;i<BANK.length;i+=2){const[cat,w,min,pay,per,pre,how]=BANK[i].split('|');groups.push(BANK[i+1].split(';').map(n=>({name:pre+n,w,min:+min,pay:+pay,per,how,cat})))}
+let MORE=[];
+for(let i=0;groups.some(g=>i<g.length);i++)for(const g of groups)if(g[i])MORE.push(g[i]);
+const TOTAL=IDEAS.length+MORE.length,CATS=['Populära',...groups.map(g=>g[0].cat)];
+let pool=[...IDEAS,...MORE],many=24;
+
+let base=new Map,pend=new Map,db=null,mode='wait',busy=false,found=[],extra=[],where='',editId=null,undo=null,timer,ctl=null,draft=null;
+let tipsBy=new Map;
+const key=t=>{let h=5381;for(const c of t.name+'|'+t.w)h=(h*33^c.codePointAt(0))>>>0;return't'+h.toString(36)+t.name.length};
+const all=()=>{const m=new Map(base);for(const[k,v]of pend)v?m.set(k,v):m.delete(k);return m};
+const cfg=()=>all().get('settings')||{};
+const items=()=>[...all()].filter(([k,v])=>k!=='settings'&&v.name).map(([id,v])=>({...v,id,price:num(v.price),saved:Math.max(0,Number(v.saved)||0)})).sort((a,b)=>(b.at||0)-(a.at||0));
+const goal=()=>{const l=items();return l.find(i=>i.id===cfg().goal)||l.find(i=>i.saved<i.price)||l[0]};
+
+// Allt sparas direkt i webbläsaren, under en nyckel i localStorage.
+const GUEST='sparburken',LAST='sparburken:senast';
+let lk=GUEST,lsOK=true,refused=false,guestCfg=false,tries=0;
+function load(){let o=null;try{const x=JSON.parse(localStorage.getItem(lk)||'null');o=Array.isArray(x)?{b:[],p:x}:x}catch{}base=new Map(o?.b||[]);pend=new Map(o?.p||[])}
+function keepLocal(){try{localStorage.setItem(lk,JSON.stringify({b:[...base],p:[...pend]}));localStorage.setItem(LAST,lk);lsOK=true}catch{lsOK=false}}
+function save(id,v){pend.set(id,v);keepLocal();draw();note();flush()}
+function flush(){}
+function note(){
+  const t=lsOK?'Allt är sparat i den här mobilen.':'Varning: det du skriver in kan inte sparas här. Stäng av privat surfning och ladda om sidan.';
+  document.querySelectorAll('.store:not(#home)').forEach(e=>{e.textContent=t;e.classList.toggle('err',!lsOK)})}
+
+function jar(p){
+  const n=p>0?Math.max(1,Math.round(p*42)):0;let c='';
+  for(let i=0;i<n;i++){const r=Math.floor(i/6),x=77+(i%6)*35+(r%2?5:-3),y=291-r*30;
+    c+=`<g transform="rotate(${(i*37)%24-12} ${x} ${y})"><circle cx="${x}" cy="${y+3}" r="18" fill="#b56d00"/><circle cx="${x}" cy="${y}" r="18" fill="#ffc629"/><circle cx="${x}" cy="${y}" r="12.5" fill="none" stroke="#dc9200" stroke-width="2.5"/><path d="M${x-11} ${y-8}q5-6 11-6" fill="none" stroke="#fff3c0" stroke-width="3" stroke-linecap="round"/></g>`}
+  $('jar').innerHTML=`<defs><clipPath id="cp"><path d="M78 62h174c0 22 30 26 30 58v156q0 38-38 38H86q-38 0-38-38V120c0-32 30-36 30-58z"/></clipPath></defs><ellipse cx="172" cy="316" rx="128" ry="11" fill="#37102b" opacity=".22"/><g clip-path="url(#cp)"><path d="M40 50h250v280H40z" fill="#fff" opacity=".55"/>${c}<path d="M252 60h40v270h-40z" fill="#37102b" opacity=".1"/><path d="M66 128v130" stroke="#fff" stroke-width="12" stroke-linecap="round" opacity=".85"/></g><path d="M78 62c0 22-30 26-30 58v156q0 38 38 38h158q38 0 38-38V120c0-32-30-36-30-58" fill="none" stroke="#fff" stroke-width="6"/><rect x="66" y="22" width="198" height="44" rx="12" fill="#d92f63"/><path d="M66 50h198v4q0 12-12 12H78q-12 0-12-12z" fill="#a81c47"/><rect x="128" y="33" width="74" height="9" rx="4.5" fill="#37102b"/>`}
+
+function draw(){
+  const l=items(),g=goal(),left=g?Math.max(0,g.price-g.saved):0,s=cfg(),age=s.age||10,p=g?Math.min(1,g.saved/g.price):0;
+  jar(p);$('jar').setAttribute('aria-label','Sparburk, '+Math.floor(p*100)+' procent full');
+  $('gname').textContent=g?g.name:'Burken är tom';
+  $('gtext').textContent=!g?'Lägg till en sak på listan så blir den ditt sparmål.':left?`${kr(g.saved)} av ${kr(g.price)}. Du har ${kr(left)} kvar.`:`Du har sparat ${kr(g.saved)}. Målet är nått!`;
+  $('pay').hidden=!g;$('navlist').textContent=l.length?`Lista (${l.length})`:"Lista";
+  $('sum').textContent=l.length?`${kr(l.reduce((a,i)=>a+i.saved,0))} sparat av ${kr(l.reduce((a,i)=>a+i.price,0))}`:'';
+  $('list').innerHTML=l.map(i=>{const u=link(i.url),id=esc(i.id);return`<div class="wish"><div><h3>${esc(i.name)}</h3><div>${kr(i.saved)} av ${kr(i.price)}${u?` · <a href="${esc(u)}" target="_blank" rel="noopener">${esc(i.shop||'Visa butik')}</a>`:''}</div><div class="bar"><i style="width:${Math.min(100,i.saved/i.price*100)}%"></i></div></div><div class="row">${g.id===i.id?'<b>Ditt sparmål</b>':`<button data-goal="${id}">Välj som mål</button>`}<button class="soft" data-edit="${id}">Ändra</button><button class="soft" data-del="${id}">Ta bort</button></div></div>`}).join('')||(mode==='wait'?'':'<p>Inget här än. Sök efter något du drömmer om.</p>');
+  if(document.activeElement!==$('age'))$('age').value=age;
+  if(document.activeElement!==$('week'))$('week').value=s.week||'';
+  if(g&&left&&s.week){const w=Math.ceil(left/s.week),d=new Date;d.setDate(d.getDate()+w*7);
+    $('when').textContent=`Klart om ${w} ${w===1?'vecka':'veckor'}`+(w<1000?`, runt ${d.toLocaleDateString('sv-SE',{day:'numeric',month:'long',year:'numeric'})}`:'')}
+  else $('when').textContent='';
+  document.querySelectorAll('[data-w]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===where));
+  const word=$('tipq').value.trim().toLowerCase(),cat=$('cat').value;
+  const hits=[...extra,...pool].filter(t=>t.min<=age&&(!where||t.w===where)&&(!cat||t.cat===cat)&&(!word||(t.name+' '+t.cat).toLowerCase().includes(word))),show=hits.slice(0,many);
+  $('count').textContent=hits.length?`Visar ${show.length} av ${hits.length.toLocaleString('sv-SE')} idéer för dig som är ${age} år. Totalt finns ${TOTAL.toLocaleString('sv-SE')}.`:'Inga idéer passar. Prova ett annat ord eller en annan kategori.';
+  $('more').hidden=show.length>=hits.length;
+  const kept=new Map([...all()].filter(([,v])=>v.tip).sort((a,b)=>(b[1].at||0)-(a[1].at||0)));tipsBy=new Map;
+  const card=t=>{const k=key(t);tipsBy.set(k,t);return`<div class="item"><h3>${esc(t.name)}</h3><div class="small">${t.w==='on'?'Online':'Offline'}${t.cat?' · '+esc(t.cat):''} · cirka ${kr(t.pay)} per ${esc(t.per)}</div><p>${esc(t.how)}</p>${g&&left?`<p><b>${Math.ceil(left/t.pay).toLocaleString('sv-SE')} × ${esc(t.per)} räcker till målet</b></p>`:''}<div class="row">${g&&left?`<button data-earn="${t.pay}" data-job="${esc(t.name)}">Gjort! Skriv vad du tjänade</button>`:''}<button class="soft" data-keep="${k}">${kept.has(k)?'Ta bort från Sparat':'Spara tips'}</button></div></div>`};
+  $('keep').innerHTML=[...kept.values()].map(v=>card({...v.tip,pay:num(v.tip.pay)||20})).join('');
+  $('nokeep').hidden=!!kept.size;$('navsaved').textContent=kept.size?`Sparat (${kept.size})`:'Sparat';
+  $('ideas').innerHTML=show.map(card).join('');
+}
+function results(){$('results').innerHTML=found.map((r,i)=>`<div class="item"><h3>${esc(r.name)}</h3><div class="price">${r.high>r.price?`${kr(r.price)} till ${kr(r.high)}`:kr(r.price)}</div><p>${esc(r.info)}</p><div class="row"><button data-pick="${i}">Lägg på listan</button>${r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.shop||'Visa butik')}</a>`:''}</div></div>`).join('')}
+function toast(t,u){undo=u;$('toast').firstChild.textContent=t;$('toast').lastChild.hidden=!u;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,7000)}
+const strip=({id,...v})=>v;
+function add(v){const id='i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);save(id,{saved:0,at:Date.now(),shop:'',url:'',...v});toast(v.name+' ligger på listan',()=>save(id,null))}
+function money(n){const g=goal();if(!g||!n)return;const old=strip(g),saved=Math.max(0,g.saved+n);if(saved===g.saved)return;save(g.id,{...old,saved});
+  toast(saved>=g.price&&g.saved<g.price?'Målet är nått!':n>0?`${kr(n)} i burken`:`${kr(g.saved-saved)} uttaget`,()=>{const c=all().get(g.id);if(c)save(g.id,{...c,saved:Math.max(0,c.saved-(saved-g.saved))})})}
+function open(id){editId=id;const i=id&&items().find(x=>x.id===id);$('dh').textContent=i?'Ändra':'Lägg till själv';$('en').value=i?i.name:$('q').value;$('ep').value=i?i.price:'';$('dlg').showModal()}
+function earn(job,pay,v=''){$('ejob').textContent=job;$('eamt').value=v;$('eamt').placeholder='Till exempel '+pay;$('earn').dataset.pay=pay;$('earn').showModal();$('eamt').focus()}
+
+function search(){
+  const q=$('q').value.trim();if(!q)return;
+  $('results').innerHTML=`<div class="item"><h3>${esc(q)}</h3><p>Kolla vad den kostar, kom tillbaka hit och skriv in priset.</p><div class="row"><a href="https://www.google.com/search?q=${encodeURIComponent(q+' pris')}" target="_blank" rel="noopener">Kolla priset på nätet</a><button data-price="1">Skriv in priset</button></div></div>`;
+}
+const setCfg=o=>save('settings',{...cfg(),...o});
+
+$('age').innerHTML=Array.from({length:12},(_,i)=>`<option value="${i+6}">${i+6} år</option>`).join('');
+$('cat').insertAdjacentHTML('beforeend',CATS.map(c=>`<option>${esc(c)}</option>`).join(''));
+$('tipq').oninput=$('cat').onchange=()=>{many=24;draw()};
+$('more').onclick=()=>{const n=many;many+=24;draw();const b=$('ideas').children[n];if(b){b.tabIndex=-1;b.focus({preventScroll:true})}};
+$('mix').onclick=()=>{for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}many=24;draw()};
+$('quick').innerHTML=['Lego','Hörlurar','Cykel','Fotbollsskor'].map(x=>`<button class="soft" type="button" data-q="${x}">${x}</button>`).join('');
+$('search').onsubmit=e=>{e.preventDefault();search()};
+$('manual').onclick=()=>open(null);$('cancel').onclick=()=>$('dlg').close();
+$('edit').onsubmit=e=>{e.preventDefault();const name=$('en').value.trim(),price=num($('ep').value);if(!name||!price)return;
+  const o=editId&&all().get(editId);if(o)save(editId,{...o,name,price});else{add({name,price});$('q').value='';$('results').innerHTML=''}$('dlg').close()};
+$('ecancel').onclick=()=>$('earn').close();
+$('eform').onsubmit=e=>{e.preventDefault();const n=num($('eamt').value);if(!n)return;$('earn').close();money(n)};
+$('pay').onsubmit=e=>{e.preventDefault();const n=num($('amt').value);if(n){money(e.submitter?.name==='out'?-n:n);$('amt').value=''}};
+$('age').onchange=e=>{extra=[];many=24;setCfg({age:+e.target.value})};$('week').onchange=e=>setCfg({week:num(e.target.value)});
+$('toast').lastChild.onclick=()=>{const u=undo;undo=null;$('toast').hidden=true;u?.()};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.price)open(null);
+  else if(d.to)$(d.to).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+  else if(d.q){$('q').value=d.q;search()}
+  else if(d.pick){const r=found[d.pick];add({name:r.name,price:r.price,shop:r.shop,url:r.url})}
+  else if(d.add)money(+d.add);
+  else if(d.earn)earn(d.job,d.earn);
+  else if(d.keep){const k=d.keep,old=all().get(k);
+    if(old){save(k,null);toast('Tipset är borttaget från Sparat',()=>save(k,old))}
+    else{const{name,w,min,pay,per,how,cat}=tipsBy.get(k);save(k,{tip:{name,w,min,pay,per,how,cat:cat||''},at:Date.now()});toast('Tipset ligger under Sparat',()=>save(k,null))}}
+  else if(d.goal)setCfg({goal:d.goal});
+  else if(d.edit)open(d.edit);
+  else if(d.del){const v=all().get(d.del);save(d.del,null);toast(v.name+' är borttagen',()=>save(d.del,v))}
+  else if('w'in d){where=d.w;many=24;draw()}
+  else if(b.id==='stop'){ctl?.abort();$('status').textContent=''}});
+
+const spots=[...document.querySelectorAll('[data-to]')];
+function mark(){const end=innerHeight+scrollY>=document.documentElement.scrollHeight-4;let cur=spots[0];
+  for(const b of spots)if(b.offsetParent!==null||b.offsetWidth)if((end&&scrollY>0)||$(b.dataset.to).getBoundingClientRect().top<innerHeight*.3)cur=b;
+  spots.forEach(b=>b===cur?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'))}
+addEventListener('scroll',mark,{passive:true});addEventListener('resize',mark);mark();
+
+function boot(){
+  mode='local';note();draw();
+  // Safari och ikonen på hemskärmen sparar var för sig, så påminn om att använda ikonen.
+  const app=navigator.standalone===true||matchMedia('(display-mode:standalone)').matches;
+  if(!app){$('home').hidden=false;$('home').textContent='Börja med att lägga appen på hemskärmen: tryck på dela-knappen i Safari och välj Lägg till på hemskärmen. Öppna sedan alltid Sparburken från ikonen, för det du sparar här följer inte med dit.'}
+  navigator.storage?.persist?.().catch(()=>{});
+  navigator.serviceWorker?.register('sw.js').catch(()=>{});
+}
+addEventListener('storage',e=>{if(e.key===lk&&mode!=='db'){load();draw()}});
+try{lk=localStorage.getItem(LAST)||GUEST}catch{lsOK=false}
+load();keepLocal();
+function start(s){if(s?.q)$('q').value=s.q;if(s?.amt)$('amt').value=s.amt;found=s?.found||[];extra=s?.extra||[];where=s?.where||'';$('tipq').value=s?.tipq||'';$('cat').value=s?.cat||'';many=s?.many||24;results();draw();
+  if(s?.job)earn(...s.job);
+  if(s?.dlg){open(s.dlg.id);$('en').value=s.dlg.n;$('ep').value=s.dlg.p}}
+const hot=window.claude?.hot;note();draw();
+hot?.snapshot?.(()=>({q:$('q').value,tipq:$('tipq').value,cat:$('cat').value,many,amt:$('amt').value,found,extra,where,dlg:$('dlg').open?{id:editId,n:$('en').value,p:$('ep').value}:null,job:$('earn').open?[$('ejob').textContent,$('earn').dataset.pay,$('eamt').value]:null}));
+hot?.ready?hot.ready(start):start(hot?.data);
+boot();
+}
+</script></body></html>
