@@ -60,7 +60,7 @@ body{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
 @media(max-width:680px){.cols{grid-template-columns:minmax(0,1fr)}.wish{grid-template-columns:minmax(0,1fr)}}
 </style></head><body>
 <section class="hero" id="top"><div class="cols">
-<div><p class="brand">Save Spot (SS)</p><h1>Vad sparar du till?</h1><p>Skriv vad du vill ha, kolla priset och börja fylla burken.</p><p id="home" class="small store err" hidden></p>
+<div><p class="brand">Save Spot (SS)</p><p id="views" class="small" hidden></p><h1>Vad sparar du till?</h1><p>Skriv vad du vill ha, kolla priset och börja fylla burken.</p><p id="home" class="small store err" hidden></p>
 <form id="search"><input id="q" aria-label="Vad vill du ha?" placeholder="Till exempel en elgitarr" maxlength="100" autocomplete="off" required><button id="go">Sök</button></form>
 <div class="row" id="quick"></div>
 <div id="status" role="status"></div><div id="results"></div>
@@ -366,7 +366,21 @@ function mark(){const end=innerHeight+scrollY>=document.documentElement.scrollHe
   spots.forEach(b=>b===cur?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'))}
 addEventListener('scroll',mark,{passive:true});addEventListener('resize',mark);mark();
 
+// Visningar räknas hos en gratis tjänst som bara får räknarens namn, inget av det som sparas.
+// Samma mobil räknas högst en gång per halvtimme. Utan nät göms raden.
+async function views(){
+  const ns=location.hostname==='petsj.github.io'?'petsj-save-spot':'petsj-save-spot-prov',k='sparburken:besok',now=Date.now();
+  let last=0;try{last=+localStorage.getItem(k)||0}catch{}
+  const ny=!(now-last<18e5);
+  try{
+    const a=await fetch(`https://abacus.jasoncameron.dev/${ny?'hit':'get'}/${ns}/visningar`,{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store'});
+    const n=(await a.json()).value;if(!a.ok||!Number.isFinite(n))return;
+    if(ny)try{localStorage.setItem(k,now)}catch{}
+    $('views').textContent=n===1?'1 visning':n.toLocaleString('sv-SE')+' visningar';$('views').hidden=false;
+  }catch{}
+}
 function boot(){
+  views();
   mode='local';note();draw();
   // Safari och ikonen på hemskärmen sparar var för sig, så påminn om att använda ikonen.
   const app=navigator.standalone===true||matchMedia('(display-mode:standalone)').matches;
