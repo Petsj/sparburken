@@ -75,7 +75,7 @@ body{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
 <p>Fråga alltid en vuxen innan du börjar. Beloppen är exempel, så kom överens om priset först.</p>
 <div class="set"><label>Hur gammal är du?<select id="age"></select></label><label>Sparar per vecka (kr)<input id="week" type="number" min="0" step="1" inputmode="numeric" placeholder="0"></label></div>
 <p id="when" class="price"></p>
-<div class="row" id="where"><button class="soft" data-w="">Alla</button><button class="soft" data-w="off">Offline</button><button class="soft" data-w="on">Online</button></div>
+<div class="row" id="where"><button class="soft" data-w="">Alla</button><button class="soft" data-w="off">Offline</button><button class="soft" data-w="on">Online</button><button class="soft" id="adv" type="button">Avancerat online</button></div>
 <div class="set"><label>Sök bland idéerna<input id="tipq" type="search" maxlength="60" autocomplete="off" placeholder="Till exempel hund"></label><label>Kategori<select id="cat"><option value="">Alla kategorier</option></select></label></div>
 <div class="row"><button class="soft" id="mix" type="button">Blanda idéerna</button><span id="count" role="status"></span></div>
 <div id="tipstat" role="status"></div><div id="ideas" class="ideas"></div><p><button id="more" type="button">Visa fler</button></p>
@@ -198,9 +198,61 @@ Tryck på beställning|on|12|60|motiv|Gör ett eget motiv till |Rita allt själv
 muggar;t-shirtar;huvtröjor;tygkassar;kepsar;strumpor;kuddar;filtar;affischer;pussel;spelkort;anteckningsböcker;mobilskal;musmattor;vattenflaskor;matlådor;förkläden;klistermärkesark;knappar;magneter;nyckelringar;väggkalendrar;vykort;presentpapper;babybodys;hundhalsdukar;klubbtröjor;ryggsäckar`.split('\n');
 const groups=[];
 for(let i=0;i<BANK.length;i+=2){const[cat,w,min,pay,per,pre,how]=BANK[i].split('|');groups.push(BANK[i+1].split(';').map(n=>({name:pre+n,w,min:+min,pay:+pay,per,how,cat})))}
+// namn|från ålder|exempelbelopp|per|tre steg
+const ADV=`Bygg en hemsida åt ett litet företag|13|500|hemsida|Fråga ett företag familjen känner vad sidan ska berätta.;Bygg startsida, priser och kontakt i ett gratisverktyg.;Visa ett utkast, ändra två gånger och låt en vuxen ta betalt.
+Sköt en förenings hemsida varje månad|13|200|månad|Kom överens om vad som ska uppdateras och vilken dag.;Lägg in matcher, bilder och nyheter.;Skicka en kort lista över vad du gjort.
+Gör ett eget spel och sälj det|12|20|sålt spel|Börja med en enda bana och en enkel regel.;Låt fem personer testa och rätta det som är svårt att förstå.;En vuxen lägger upp spelet på en spelsida och sköter betalningen.
+Gör banor och världar på beställning|10|100|bana|Gör tre exempel och filma en rundtur.;Fråga kunden om tema, storlek och svårighet.;Lämna banan som fil och låt kunden prova.
+Gör 3d-modeller till 3d-skrivare|12|80|modell|Lär dig grunderna i ett gratis 3d-program.;Rita något användbart, till exempel en krok eller namnskylt.;Provskriv på skolan eller biblioteket innan du säljer filen.
+Sälj egna digitala klistermärken|10|15|paket|Rita tio bilder med samma tema.;Spara dem med genomskinlig bakgrund.;En vuxen säljer paketet som fil från sitt konto.
+Sälj utskrivbara planerare|10|25|fil|Välj en grupp, till exempel hundägare eller fotbollslag.;Gör en sida som löser ett problem för dem.;Testa att skriva ut den och låt en vuxen sälja filen.
+Gör en serie med målarböcker|10|40|bok|Rita tjugo egna sidor med samma tema.;Sätt ihop dem till en pdf med framsida.;Sälj först till släkten och fråga vad de vill se i nästa.
+Skriv och sälj en e-bok|12|30|bok|Skriv om något du kan mycket om.;Låt två personer läsa och rätta.;Gör en framsida och låt en vuxen ge ut boken.
+Gör en ljudbok av din egen berättelse|11|30|bok|Skriv en berättelse på ungefär tio minuter.;Spela in i ett tyst rum med filtar runt dig.;Klipp bort fel och sälj filen till släkt och vänner.
+Starta ett nyhetsbrev om din hobby|13|100|nummer|Skriv tre nummer innan du berättar om det.;En vuxen har kontot och listan med adresser.;Fråga en lokal butik om den vill synas i brevet mot betalning.
+Starta en podd med en vuxen|12|150|sponsrat avsnitt|Planera fem avsnitt om ett ämne.;Spela in utan att säga efternamn, skola eller adress.;En vuxen publicerar och frågar lokala företag om stöd.
+Gör en videokanal utan att visa ansiktet|13|100|sponsrad film|Visa händer, skärm eller teckningar i stället för dig själv.;Gör tio filmer innan du tänker på pengar.;En vuxen äger kontot, läser kommentarerna och sköter reklamen.
+Klipp korta filmer åt ett företag|13|150|film|Be om råmaterial och vad filmen ska säga.;Klipp en version på under trettio sekunder med text.;Lämna filen och låt företaget lägga upp den själv.
+Gör miniatyrbilder åt videokanaler|11|60|bild|Gör om tre påhittade bilder som prov.;Fråga vad filmen handlar om och välj få ord.;Lämna två förslag att välja mellan.
+Texta filmer så att fler kan förstå|12|80|film|Skriv av det som sägs, mening för mening.;Ställ in tiderna så att texten följer talet.;Titta igenom hela filmen utan ljud.
+Redigera poddar åt andra|13|150|avsnitt|Lär dig ett gratis ljudprogram.;Ta bort långa pauser, brus och fel.;Lämna en minut som prov innan du gör resten.
+Gör egna ljudpaket till spel|12|40|paket|Spela in steg, dörrar och klick hemma.;Klipp och döp varje ljud tydligt.;Lämna en lista över vad köparen får göra med ljuden.
+Komponera musik till filmer|12|120|låt|Fråga vilken känsla filmen ska ha.;Gör en slinga på trettio sekunder först.;Använd bara sådant du gjort själv.
+Programmera ett bokningsschema åt en klubb|13|250|schema|Ta reda på vilka tider och rum som finns.;Bygg i ett kalkylblad med färger för ledigt och bokat.;Visa ledaren hur det används och rätta fel i en vecka.
+Automatisera ett kalkylblad|13|150|blad|Fråga vad personen räknar för hand.;Bygg formler och testa med påhittade siffror.;Skriv en kort instruktion.
+Bygg en enkel app åt familjen eller klubben|13|400|app|Skriv ner tre saker appen ska klara.;Bygg den enklaste versionen först.;Låt användarna testa och välj en förbättring i taget.
+Bygg ett quiz åt en butik eller ett museum|12|200|quiz|Fråga vad besökarna ska lära sig.;Skriv tio frågor och kontrollera svaren.;Gör en affisch med en kod som leder till quizet.
+Gör digitala tipspromenader åt företag|11|150|promenad|Bestäm sträcka och tema med kunden.;Skriv frågor och lägg dem på en karta.;Gå rundan själv och kontrollera allt.
+Testa hemsidor och skriv en rapport|12|80|rapport|Gå igenom sidan på mobil och dator.;Ta skärmbilder på allt som är fel eller svårt.;Skriv de fem viktigaste förbättringarna.
+Gör hemsidor lättare att läsa|13|120|sida|Leta efter liten text och svaga färger.;Skriv beskrivningar till bilderna.;Lämna en lista med före och efter.
+Förbättra annonser på nätet|11|40|annons|Välj en annons från någon du känner.;Ta ljusare bilder och skriv mått, skick och pris.;Kom överens om en del av priset när saken säljs.
+Sälj andras saker mot en andel|12|60|sak|Fråga släkt och grannar vad de vill bli av med.;Kom överens om andelen och skriv ner den.;Fota och skriv texten, medan en vuxen sköter konto och möten.
+Köp trasigt, laga och sälj vidare|13|100|sak|Välj något ofarligt, till exempel en cykelkorg eller leksak.;Räkna ut vad delarna kostar innan du köper.;Berätta i annonsen vad du har lagat.
+Sälj samlarkort styckvis|11|30|kort|Sortera korten och kontrollera skicket.;Jämför med vad likadana kort faktiskt såldes för.;En vuxen säljer och skickar i skyddande plast.
+Gör presentpaket och ta emot beställningar|11|80|paket|Välj ett tema och räkna ut kostnaden.;Ta fina bilder och gör ett enkelt beställningsformulär.;Gör bara paket som redan är beställda.
+Öppna en liten nätbutik med egna saker|13|70|sak|Börja med tre produkter som du gör själv.;Räkna med material, frakt och avgifter i priset.;En vuxen äger butiken och ansvarar för kunderna.
+Designa tröjor åt ett lag|12|300|lag|Fråga om färger, namn och storlekar.;Rita ett eget motiv utan andras märken.;Visa en bild på tröjan och låt ledaren beställa.
+Gör en logotyp med färdig stilguide|12|250|logotyp|Ställ fem frågor om företaget.;Rita tre skisser och låt kunden välja en.;Lämna filer i färg och svartvitt med färgkoder.
+Gör månadens bilder åt ett företag|13|300|månad|Välj tolv saker att berätta om.;Gör bilderna i samma stil.;Företaget godkänner och lägger upp dem själv.
+Fota produkter åt små företag|12|200|tio bilder|Bygg en enkel fotolåda med vitt papper.;Ta bilder från samma håll och i samma ljus.;Beskär dem lika och lämna dem i en mapp.
+Sälj egna foton som tavlor|11|80|tavla|Välj tio bilder som hör ihop.;Gör en provutskrift och kolla skärpan.;Visa dem i ett digitalt galleri som en vuxen sköter.
+Gör en digital släktbok|12|400|bok|Intervjua släktingar och skanna bilder.;Sortera allt efter år och skriv korta texter.;Låt släkten godkänna innan boken trycks.
+Digitalisera ett helt fotoalbum|11|200|album|Torka av bilderna försiktigt och skanna dem.;Räta upp, döp och sortera filerna.;Lämna två kopior till ägaren.
+Håll en onlinekurs i fyra delar|14|300|kurs|Välj något du kan lära ut och planera fyra träffar.;Ha en gratis provlektion för barn ni känner.;En vuxen bjuder in, är med och tar betalt.
+Spela in en kurs som går att köpa|14|60|kurs|Dela upp ämnet i fem korta filmer.;Gör ett övningsblad till varje film.;Låt tre personer testa innan en vuxen säljer den.
+Gör flashcards till ett helt skolämne|11|40|kortlek|Välj ett ämne du kan bra.;Skriv femtio kort med egna ord och kontrollera fakta.;Sälj till klasskamrater om skolan tycker att det är okej.
+Starta en skrivklubb online|14|250|månad|Bestäm ett tema för varje vecka.;Ge vänlig respons på två saker i varje text.;En vuxen sköter inbjudningar och är med på träffarna.
+Led en turnering online|13|150|turnering|Skriv regler, tider och åldersgräns.;Gör ett spelschema och en poängtavla.;Låt en vuxen ta emot en fast arrangörsavgift, aldrig insatser.
+Gör figurer till andras spel|12|150|figur|Fråga om stil, storlek och rörelser.;Rita figuren stående först och visa den.;Lämna varje rörelse som en egen fil.
+Animera en logotyp|13|200|animation|Be om originalfilen.;Gör en enkel rörelse på högst fem sekunder.;Lämna en version med och en utan ljud.
+Översätt en meny eller skylt|14|100|text|Välj ett språk du kan mycket bra.;Översätt själv i stället för att kopiera från ett program.;Låt någon som har språket som modersmål läsa igenom.
+Gör en digital guide till hembygden|12|250|guide|Välj åtta platser och läs på i två källor.;Ta egna bilder och skriv kort om varje plats.;Erbjud guiden till ett vandrarhem eller en förening.
+Jämför priser och gör en köpguide|12|80|guide|Fråga vad personen behöver och vad det får kosta.;Jämför fem alternativ i en tabell.;Skriv vilket du skulle välja och varför.
+Sätt upp en digital inventarielista|12|150|lista|Gå igenom förrådet med den som ansvarar.;Skriv antal, plats och skick i ett kalkylblad.;Lägg till bilder och visa hur listan uppdateras.`.split('\n').map(l=>{const[name,min,pay,per,how]=l.split('|');return{name,w:'on',min:+min,pay:+pay,per,cat:'Avancerat online',how:how.split(';').map((x,i)=>i+1+'. '+x).join('\n')}});
 let MORE=[];
 for(let i=0;groups.some(g=>i<g.length);i++)for(const g of groups)if(g[i])MORE.push(g[i]);
-const TOTAL=IDEAS.length+MORE.length,CATS=['Populära',...groups.map(g=>g[0].cat)];
+MORE.push(...ADV);
+const TOTAL=IDEAS.length+MORE.length,catsOf=w=>groups.filter(g=>g[0].w===w).map(g=>g[0].cat);
 let pool=[...IDEAS,...MORE],many=24;
 
 let base=new Map,pend=new Map,db=null,mode='wait',busy=false,found=[],extra=[],where='',editId=null,undo=null,timer,ctl=null,draft=null;
@@ -241,13 +293,13 @@ function draw(){
   if(g&&left&&s.week){const w=Math.ceil(left/s.week),d=new Date;d.setDate(d.getDate()+w*7);
     $('when').textContent=`Klart om ${w} ${w===1?'vecka':'veckor'}`+(w<1000?`, runt ${d.toLocaleDateString('sv-SE',{day:'numeric',month:'long',year:'numeric'})}`:'')}
   else $('when').textContent='';
-  document.querySelectorAll('[data-w]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===where));
   const word=$('tipq').value.trim().toLowerCase(),cat=$('cat').value;
+  document.querySelectorAll('[data-w]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===where&&cat!=='Avancerat online'));$('adv').setAttribute('aria-pressed',cat==='Avancerat online');
   const hits=[...extra,...pool].filter(t=>t.min<=age&&(!where||t.w===where)&&(!cat||t.cat===cat)&&(!word||(t.name+' '+t.cat).toLowerCase().includes(word))),show=hits.slice(0,many);
   $('count').textContent=hits.length?`Visar ${show.length} av ${hits.length.toLocaleString('sv-SE')} idéer för dig som är ${age} år. Totalt finns ${TOTAL.toLocaleString('sv-SE')}.`:'Inga idéer passar. Prova ett annat ord eller en annan kategori.';
   $('more').hidden=show.length>=hits.length;
   const kept=new Map([...all()].filter(([,v])=>v.tip).sort((a,b)=>(b[1].at||0)-(a[1].at||0)));tipsBy=new Map;
-  const card=t=>{const k=key(t);tipsBy.set(k,t);return`<div class="item"><h3>${esc(t.name)}</h3><div class="small">${t.w==='on'?'Online':'Offline'}${t.cat?' · '+esc(t.cat):''} · cirka ${kr(t.pay)} per ${esc(t.per)}</div><p>${esc(t.how)}</p>${g&&left?`<p><b>${Math.ceil(left/t.pay).toLocaleString('sv-SE')} × ${esc(t.per)} räcker till målet</b></p>`:''}<div class="row">${g&&left?`<button data-earn="${t.pay}" data-job="${esc(t.name)}">Gjort! Skriv vad du tjänade</button>`:''}<button class="soft" data-keep="${k}">${kept.has(k)?'Ta bort från Sparat':'Spara tips'}</button></div></div>`};
+  const card=t=>{const k=key(t);tipsBy.set(k,t);return`<div class="item"><h3>${esc(t.name)}</h3><div class="small">${t.w==='on'?'Online':'Offline'}${t.cat?' · '+esc(t.cat):''} · cirka ${kr(t.pay)} per ${esc(t.per)}</div><p style="white-space:pre-line">${esc(t.how)}</p>${g&&left?`<p><b>${Math.ceil(left/t.pay).toLocaleString('sv-SE')} × ${esc(t.per)} räcker till målet</b></p>`:''}<div class="row">${g&&left?`<button data-earn="${t.pay}" data-job="${esc(t.name)}">Gjort! Skriv vad du tjänade</button>`:''}<button class="soft" data-keep="${k}">${kept.has(k)?'Ta bort från Sparat':'Spara tips'}</button></div></div>`};
   $('keep').innerHTML=[...kept.values()].map(v=>card({...v.tip,pay:num(v.tip.pay)||20})).join('');
   $('nokeep').hidden=!!kept.size;$('navsaved').textContent=kept.size?`Sparat (${kept.size})`:'Sparat';
   $('ideas').innerHTML=show.map(card).join('');
@@ -268,7 +320,8 @@ function search(){
 const setCfg=o=>save('settings',{...cfg(),...o});
 
 $('age').innerHTML=Array.from({length:12},(_,i)=>`<option value="${i+6}">${i+6} år</option>`).join('');
-$('cat').insertAdjacentHTML('beforeend',CATS.map(c=>`<option>${esc(c)}</option>`).join(''));
+const opts=a=>a.map(c=>`<option>${esc(c)}</option>`).join('');
+$('cat').insertAdjacentHTML('beforeend',`<option>Populära</option><optgroup label="Online">${opts(['Avancerat online',...catsOf('on')])}</optgroup><optgroup label="Offline">${opts(catsOf('off'))}</optgroup>`);
 $('tipq').oninput=$('cat').onchange=()=>{many=24;draw()};
 $('more').onclick=()=>{const n=many;many+=24;draw();const b=$('ideas').children[n];if(b){b.tabIndex=-1;b.focus({preventScroll:true})}};
 $('mix').onclick=()=>{for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}many=24;draw()};
@@ -295,7 +348,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(d.goal)setCfg({goal:d.goal});
   else if(d.edit)open(d.edit);
   else if(d.del){const v=all().get(d.del);save(d.del,null);toast(v.name+' är borttagen',()=>save(d.del,v))}
-  else if('w'in d){where=d.w;many=24;draw()}
+  else if('w'in d){where=d.w;if($('cat').value==='Avancerat online')$('cat').value='';many=24;draw()}
+  else if(b.id==='adv'){where='';$('cat').value='Avancerat online';many=24;draw()}
   else if(b.id==='stop'){ctl?.abort();$('status').textContent=''}});
 
 const spots=[...document.querySelectorAll('[data-to]')];
