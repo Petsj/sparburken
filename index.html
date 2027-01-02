@@ -263,6 +263,14 @@ const cfg=()=>all().get('settings')||{};
 const items=()=>[...all()].filter(([k,v])=>k!=='settings'&&v.name).map(([id,v])=>({...v,id,price:num(v.price),saved:Math.max(0,Number(v.saved)||0)})).sort((a,b)=>(b.at||0)-(a.at||0));
 const goal=()=>{const l=items();return l.find(i=>i.id===cfg().goal)||l.find(i=>i.saved<i.price)||l[0]};
 
+// Från 11 år: varannan avancerad online-idé och varannan svårare idé först, sedan resten med de svåraste överst.
+function byAge(a,age){
+  if(age<11)return a;
+  const lim=Math.min(age-2,12),adv=[],hard=[],rest=[],out=[];
+  for(const t of a)(t.cat==='Avancerat online'?adv:t.min>=lim?hard:rest).push(t);
+  for(let i=0;i<Math.max(adv.length,hard.length);i++){if(adv[i])out.push(adv[i]);if(hard[i])out.push(hard[i])}
+  return out.concat(rest.sort((x,y)=>y.min-x.min));
+}
 // Allt sparas direkt i webbläsaren, under en nyckel i localStorage.
 const GUEST='sparburken',LAST='sparburken:senast';
 let lk=GUEST,lsOK=true,refused=false,guestCfg=false,tries=0;
@@ -295,8 +303,8 @@ function draw(){
   else $('when').textContent='';
   const word=$('tipq').value.trim().toLowerCase(),cat=$('cat').value;
   document.querySelectorAll('[data-w]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===where&&cat!=='Avancerat online'));$('adv').setAttribute('aria-pressed',cat==='Avancerat online');
-  const hits=[...extra,...pool].filter(t=>t.min<=age&&(!where||t.w===where)&&(!cat||t.cat===cat)&&(!word||(t.name+' '+t.cat).toLowerCase().includes(word))),show=hits.slice(0,many);
-  $('count').textContent=hits.length?`Visar ${show.length} av ${hits.length.toLocaleString('sv-SE')} idéer för dig som är ${age} år. Totalt finns ${TOTAL.toLocaleString('sv-SE')}.`:'Inga idéer passar. Prova ett annat ord eller en annan kategori.';
+  const hits=byAge([...extra,...pool].filter(t=>t.min<=age&&(!where||t.w===where)&&(!cat||t.cat===cat)&&(!word||(t.name+' '+t.cat).toLowerCase().includes(word))),age),show=hits.slice(0,many);
+  $('count').textContent=hits.length?`Visar ${show.length} av ${hits.length.toLocaleString('sv-SE')} idéer för dig som är ${age} år. Totalt finns ${TOTAL.toLocaleString('sv-SE')}.${age>=11?' De mest avancerade visas först.':''}`:'Inga idéer passar. Prova ett annat ord eller en annan kategori.';
   $('more').hidden=show.length>=hits.length;
   const kept=new Map([...all()].filter(([,v])=>v.tip).sort((a,b)=>(b[1].at||0)-(a[1].at||0)));tipsBy=new Map;
   const card=t=>{const k=key(t);tipsBy.set(k,t);return`<div class="item"><h3>${esc(t.name)}</h3><div class="small">${t.w==='on'?'Online':'Offline'}${t.cat?' · '+esc(t.cat):''} · cirka ${kr(t.pay)} per ${esc(t.per)}</div><p style="white-space:pre-line">${esc(t.how)}</p>${g&&left?`<p><b>${Math.ceil(left/t.pay).toLocaleString('sv-SE')} × ${esc(t.per)} räcker till målet</b></p>`:''}<div class="row">${g&&left?`<button data-earn="${t.pay}" data-job="${esc(t.name)}">Gjort! Skriv vad du tjänade</button>`:''}<button class="soft" data-keep="${k}">${kept.has(k)?'Ta bort från Sparat':'Spara tips'}</button></div></div>`};
